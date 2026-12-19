@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: caller is a registered admin
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/adminpanel/$(request.auth.uid));
+    }
+
+    // Helper: caller owns this user document
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // ── Public content (read if active, write admin-only) ────────────────
+    match /categories/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /prompts/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /credit_packages/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /api_models/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── Global app settings ─────────────────────────────────────────────
+    // Read publicly so showroom can fetch values like welcomeBonusCredits at
+    // sign-up. Write restricted to admins.
+    match /settings/{docId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Admin panel registry (console-managed only) ─────────────────────
+    match /adminpanel/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // managed exclusively via Firebase Console
+    }
+
+    // ── User documents ──────────────────────────────────────────────────
+    match /users/{uid} {
+      allow read:  if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid) || isAdmin();
+
+      // Generations (read-only for owner; admin can delete)
+      match /generations/{genId} {
+        allow read:   if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid);
+        allow delete: if isAdmin();
+        allow update: if false;
+      }
+
+      // Transactions: owner can read and create; admin full access; nobody can update/delete
+      match /transactions/{txnId} {
+        allow read:   if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) || isAdmin();
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // Chat sessions: owner read; admin can read and delete
+      match /chatSessions/{sessionId} {
+        allow read:   if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid);
+        allow delete: if isAdmin();
+        allow update: if isOwner(uid);
+
+        match /messages/{msgId} {
+          allow read:   if isOwner(uid) || isAdmin();
+          allow create: if isOwner(uid);
+          allow delete: if isAdmin();
+          allow update: if false;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+Admin Page:
+	- AI Models: 
+		-	catagorise model domain (e.g Head shots, ad creatives..) wise, each model have their own set.
+		- 	When parsing model from the readme.md kie api parse the credit as well and make sure the aspect ration proprly extracted
+		-	Handle diffent quality convention (high, max, 1k, 2k etc) in more standardise way with proper cradit handling
+		-	Models to use (nano banana, flux, gpt)
+		
+	Catagories:
+		- 	Make catagorise domian wise
+		-	make emoji optional
+
+Web App:
+	- Head Shots:<
+		-	While keeping the side vertical bar and top horizontal bar keeping intact restructur the page
+			1. 	Tamplete selection (Style, background (decide whether to keep or remove))
+			2.	Model selection (Grid or drop down - to decide)
+			3. 	Aspect ratio and quality selection (depends on model)
+			6. 	Option to upload the multiple or single (depends on the model)
+			7.  Cap image to 5MB (handles internally)
+			8.  provide the output files options (jpg, png) if available
+			-	make sure the headshots star working by 30th 
+			
+
+resources:
+kie api token: "250af4d76b34cc9b4ff21883ddf06c69"
+
