@@ -21,21 +21,7 @@ has its own README with deeper detail: [`web/README.md`](web/README.md),
 
 ## Architecture
 
-```
-┌───────────────┐        ┌──────────────────────┐        ┌───────────────────┐
-│  web/  :5174  │───────▶│  Firebase            │◀───────│ admin-panel :5173 │
-│  showroom     │        │  Auth · Firestore    │        │  back office      │
-└──────┬────────┘        │  Storage             │        └────────┬──────────┘
-       │                 └──────────┬───────────┘                 │
-       │  dev only:                 │                             │
-       │  Vite /kie-proxy →         ▼                             │
-       └────────────────────▶ Cloud Functions (onCall) ◀───────────┘
-                             │  generateHeadshot · chatCompletion
-                             ▼
-                     ┌───────────────┐
-                     │  kie.ai API   │  createTask → poll taskId → resultJson
-                     └───────────────┘
-```
+![System architecture — client apps (web showroom, admin panel, Flutter mobile) on the left, Firebase services (Auth, Firestore, Functions, Storage) in the middle, and the kie.ai external AI service on the right with the create-task/poll flow](docs/architecture.png)
 
 - **Public content** (`categories`, `prompts`, `credit_packages`, `api_models`,
   `settings`) is read by `web/` and written only from `admin-panel/`.
